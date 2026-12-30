@@ -20,7 +20,7 @@ Checked 30 December 2026.
 | Several brands at once | Joined with `--` in the URL | Confirmed | No brand filter, as the samples are unbranded |
 | Sorting | `sort=` and `dir=` | Confirmed | `sort=` with four options |
 | List or grid view | `viewType=` | Confirmed | Grid only |
-| Flash sales | `/flash-sales/` path | Confirmed | "Current offers", with no countdown (see below) |
+| Flash sales | `/flash-sales/` path | Confirmed | Red "Current offers" row, with no countdown (see below) |
 | Product extras | `/catalog/productspecifications/`, `/catalog/productratingsreviews/` | Confirmed | Medicine facts and warnings. No reviews |
 | Checkout | `/cart/`, `/onepagecheckout/`, `/checkout/success/` | Confirmed | Cart and a one-page checkout |
 | Accounts | `/customer/`, `/wishlist/` | Confirmed | Not built. Needs a backend |
@@ -28,7 +28,7 @@ Checked 30 December 2026.
 | Page fragments | `/fragment/`, `/ajax/` paths suggest parts of pages load separately | Confirmed paths, assumed use | Not needed |
 | Assets | `/assets_he/`, `/assets_hy/` | Confirmed | Plain `css/` and `js/` |
 | Seller score and Express badge | Shown on product pages | Reported | Not relevant to a single-seller store |
-| Header, category menu beside a banner, tiles, product rows | Page layout | **Assumed** | Built |
+| Homepage layout | Promo strip, white header with a large search box, category list beside a banner slider and help column, tiles, product rows with coloured title bars, dark footer | **Assumed**, from general knowledge of Jumia's site, not checked against the live page | Built, with sizes and colours estimated |
 
 ## Where this store differs on purpose
 

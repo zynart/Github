@@ -50,6 +50,19 @@ const tests = {
     await p.fill("#q", "ibuprofen"); await p.press("#q", "Enter");
     await p.waitForFunction(() => document.querySelectorAll(".card").length === 1);
   },
+  async "banner and product rows move, licence link works"(b) {
+    const p = await b.newPage(); await p.setViewportSize({ width: 1366, height: 850 }); await p.goto(URL_);
+    for (const box of [".slider", ".row.red + .row .roll"]) {
+      const at = () => p.locator(box + " [data-roll]").evaluate(e => e.scrollLeft);
+      await p.click(box + " .next"); await p.waitForFunction(s => document.querySelector(s).scrollLeft > 50, box + " [data-roll]");
+      assert(await at() > 50);
+    }
+    const widths = await p.locator(".row li").evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().width)));
+    assert(Math.max(...widths) - Math.min(...widths) <= 1, "cards differ in width");
+    await p.waitForFunction(() => document.querySelectorAll(".dots i")[1].classList.contains("on"));
+    await p.click("[data-licence]"); assert.equal(await p.evaluate(() => document.activeElement.id), "licence");
+    await p.click(".minicard >> nth=0"); await p.waitForSelector(".detail");
+  },
   async "search text is escaped"(b) {
     const p = await b.newPage(); await p.goto(URL_);
     await p.fill("#q", '<img src=x onerror="window.bad=1">'); await p.press("#q", "Enter");

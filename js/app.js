@@ -76,7 +76,17 @@
     cart: '<path d="M3 4h3l2.4 11h10L21 7H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>',
     home: '<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',
     grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
-    help: '<path d="M4 4h16v12H10l-6 5z"/>'
+    help: '<path d="M4 4h16v12H10l-6 5z"/>',
+    truck: '<path d="M2 6h12v10H2zM14 10h4l4 4v2h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>',
+    left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
+    pain: '<rect x="2" y="8" width="20" height="8" rx="4"/><path d="M12 8v8"/>',
+    cold: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>',
+    stomach: '<path d="M9 3v5c0 3-5 3-5 8 0 3 2 5 5 5 6 0 11-4 11-10 0-3-2-5-4-5-3 0-3 3-3 3"/>',
+    skin: '<path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/>',
+    firstaid: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+    vitamins: '<path d="M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8"/>',
+    devices: '<path d="M2 12h5l3-7 4 14 3-7h5"/>'
   };
   function icon(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + "</svg>"; }
 
@@ -105,21 +115,43 @@
   }
 
   /* ---------- pages ---------- */
+  /* Compact homepage card: the whole card opens the product. */
+  function mini(p) {
+    return '<li><a class="minicard" href="#/product/' + p.id + '">' + art(p) +
+      (off(p) ? '<span class="badge">-' + off(p) + "%</span>" : "") + "<h3>" + esc(p.name) + "</h3>" +
+      "<strong>" + money(p.price) + "</strong>" + (off(p) ? '<s><span class="vh">Was </span>' + money(p.was) + "</s>" : "") +
+      '<span class="left">' + (!p.stock ? "Out of stock" : off(p) ? p.stock + " left" : esc(p.pack)) + "</span></a></li>";
+  }
+  function row(title, list, href, tone) {
+    if (!list.length) return "";
+    return '<section class="row ' + tone + '"><div class="rowhead"><h2>' + esc(title) + '</h2><a href="' + href + '" aria-label="See all: ' + esc(title) + '">See all ' + icon("right") + '</a></div><div class="roll"><ul data-roll>' +
+      list.map(mini).join("") + "</ul>" + arrows("products") + "</div></section>";
+  }
+  function arrows(what) {
+    return '<button class="arrow prev" data-move="-1" aria-label="Previous ' + what + '">' + icon("left") + '</button><button class="arrow next" data-move="1" aria-label="Next ' + what + '">' + icon("right") + "</button>";
+  }
+  /* Homepage banners: heading, text, button, link, colours, products shown. */
+  var SLIDES = [
+    ["Everyday health, delivered", "Over-the-counter medicines, first aid and vitamins.", "Shop all products", "#/shop", "#ffe2bd", ["antacid", "paracetamol-500", "clotrimazole"]],
+    ["Sneezing season?", "Allergy tablets and saline spray in one place.", "Shop cough, cold & allergy", "#/shop?cat=cold", "#cfe6f7", ["saline-spray", "cetirizine-10", "loratadine-10"]],
+    ["Check your health at home", "Thermometers and blood pressure monitors.", "Shop health devices", "#/shop?cat=devices", "#dcdcf8", ["thermometer", "bp-monitor"]]
+  ];
   function home() {
     var by = function (id) { return P.filter(function (p) { return p.cat === id; }); };
+    var tile = function (href, p, label) { return p ? '<li><a href="' + href + '">' + art(p) + "<span>" + esc(label) + "</span></a></li>" : ""; };
     title("Everyday health, delivered");
-    return '<div class="lead"><aside class="cats"><h2 class="vh">Categories</h2><ul>' + C.map(function (c) {
-      return '<li><a href="#/shop?cat=' + c.id + '">' + esc(c.name) + "<span>" + by(c.id).length + "</span></a></li>";
-    }).join("") + '</ul></aside><section class="hero"><div><h1>Everyday health, without the queue</h1><p>Over-the-counter medicines, first aid and vitamins. Check the facts before you buy, and ask a pharmacist if you are unsure.</p><a class="btn light" href="#/shop">Shop all products</a></div><div class="pile">' +
-      ["antacid", "paracetamol-500", "clotrimazole"].map(product).filter(Boolean).map(art).join("") + "</div></section></div>" +
-      '<ul class="tiles">' + C.map(function (c) {
-        var f = by(c.id)[0];
-        return f ? '<li><a href="#/shop?cat=' + c.id + '">' + art(f) + "<span>" + esc(c.name) + "</span></a></li>" : "";
-      }).join("") + "</ul>" +
-      shelf("Current offers", P.filter(off).slice(0, 5), "#/shop?deal=1", "deal") +
-      shelf("Medicine cabinet basics", P.filter(function (p) { return p.featured && !off(p); }).slice(0, 5), "#/shop", "basic") +
-      '<section class="ask"><div><h2>Not sure what you need?</h2><p>Tell the pharmacist about your symptoms, allergies and any other medicines you take.</p></div><a class="btn" href="#/help">Ask a pharmacist</a></section>' +
-      shelf("Skin care", by("skin"), "#/shop?cat=skin", "skin");
+    return '<h1 class="vh">' + esc(S.name) + ': over-the-counter medicines and health products</h1><div class="lead"><nav class="cats" aria-label="Categories"><ul>' + C.map(function (c) {
+      return '<li><a href="#/shop?cat=' + c.id + '">' + icon(c.id) + esc(c.name) + "</a></li>";
+    }).join("") + '<li><a href="#/shop">' + icon("grid") + 'All products</a></li></ul></nav><section class="slider" aria-label="Featured"><ul data-roll>' + SLIDES.map(function (x) {
+      return '<li style="background:' + x[4] + '"><div><h2>' + esc(x[0]) + "</h2><p>" + esc(x[1]) + '</p><a class="btn" href="' + x[3] + '">' + esc(x[2]) + '</a></div><div class="pile">' + x[5].map(product).filter(Boolean).map(art).join("") + "</div></li>";
+    }).join("") + "</ul>" + arrows("banner") + '<div class="dots" aria-hidden="true">' + SLIDES.map(function (x, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + '</div></section><aside class="side"><ul><li><a href="#/help">' + icon("help") + "<span><b>Ask a pharmacist</b>Get advice before you buy</span></a></li><li><a href=\"#/help\">" + icon("truck") + "<span><b>Delivery</b>Free from " + money(S.freeDeliveryFrom) + '</span></a></li><li><button data-licence>' + icon("shield") + '<span><b>Pharmacy licence</b>See our details</span></button></li></ul><a class="promo" href="#/shop?cat=vitamins"><b>Vitamins & minerals</b><span>Shop now</span></a></aside></div>' +
+      '<ul class="tiles">' + tile("#/shop?deal=1", P.find(off), "Current offers") + C.map(function (c) { return tile("#/shop?cat=" + c.id, by(c.id)[0], c.name); }).join("") + "</ul>" +
+      row("Current offers", P.filter(off), "#/shop?deal=1", "red") +
+      row("Medicine cabinet basics", P.filter(function (p) { return p.featured; }), "#/shop", "peach") +
+      '<div class="duo"><a href="#/shop?cat=firstaid" style="background:#f9d3cf"><span><b>First aid</b>For cuts, grazes and blisters</span>' + art(product("povidone") || P[0]) + '</a><a href="#/shop?cat=stomach" style="background:#cdebdc"><span><b>Stomach & digestion</b>Rehydration salts and antacids</span>' + art(product("antacid") || P[0]) + "</a></div>" +
+      row("Under " + money(2000), P.filter(function (p) { return p.price < 2000 && p.stock; }), "#/shop?max=1999", "blue") +
+      row("Skin, vitamins and first aid", P.filter(function (p) { return ["skin", "vitamins", "firstaid"].includes(p.cat); }), "#/shop", "peach") +
+      '<section class="about"><h2>Shop over-the-counter health products online</h2><p>' + esc(S.name) + " sells medicines you can buy without a prescription, along with first aid, skin care, vitamins and home health devices. Each medicine page lists the active ingredient, strength, pack size and warnings. Always read the label and leaflet, and ask a pharmacist if you are unsure.</p></section>";
   }
 
   var SORT = {
@@ -227,10 +259,10 @@
     var link = function (href, ic, label, isCart) {
       return '<a href="' + href + '"' + (isCart ? " data-cartlink" : "") + ">" + icon(ic) + "<span>" + label + "</span>" + (isCart ? "<b data-count hidden></b>" : "") + "</a>";
     };
-    $("#header").innerHTML = '<div class="bar"><a class="logo" href="#/">' + esc(S.name) + '</a><form id="search" role="search"><label class="vh" for="q">Search products</label><input id="q" name="q" type="search" placeholder="Search products or ingredients" autocomplete="off"><button aria-label="Search">' + icon("search") + '</button></form><nav aria-label="Main">' + link("#/shop", "grid", "Shop") + link("#/help", "help", "Help") + link("#/cart", "cart", "Cart", true) + "</nav></div>";
+    $("#header").innerHTML = '<a class="strip" href="#/shop?deal=1"><b>Current offers</b><span>Save on everyday health products</span><em>Shop now</em></a><div class="bar"><a class="logo" href="#/">' + icon("firstaid") + esc(S.name) + '</a><form id="search" role="search"><label class="vh" for="q">Search products</label><input id="q" name="q" type="search" placeholder="Search products or ingredients" autocomplete="off"><button class="btn">' + icon("search") + '<span>Search</span></button></form><nav aria-label="Main">' + link("#/shop", "grid", "Shop") + link("#/help", "help", "Help") + link("#/cart", "cart", "Cart", true) + "</nav></div>";
     $("#tabbar").innerHTML = link("#/", "home", "Home") + link("#/shop", "grid", "Shop") + link("#/help", "help", "Help") + link("#/cart", "cart", "Cart", true);
     var r = S.pharmacist;
-    $("#footer").innerHTML = '<div class="foot"><section><h2>' + esc(S.name) + "</h2><p>" + val(S.address) + "</p><p>Phone: " + val(S.phone) + "<br>Email: " + val(S.email) + '</p></section><section><h2>Shop</h2><ul>' + C.map(function (c) { return '<li><a href="#/shop?cat=' + c.id + '">' + esc(c.name) + "</a></li>"; }).join("") + '</ul></section><section><h2>Pharmacy licence</h2><dl><div><dt>PCN licence number</dt><dd>' + val(S.pcnLicence) + "</dd></div><div><dt>PCN registration number</dt><dd>" + val(S.pcnRegistration) + "</dd></div><div><dt>Superintendent pharmacist</dt><dd>" + val(r.name) + "</dd></div><div><dt>Pharmacist registration</dt><dd>" + val(r.registration) + "</dd></div><div><dt>Pharmacist licence status</dt><dd>" + val(r.licenceStatus) + "</dd></div><div><dt>Authorised PCN logo</dt><dd>" + (S.pcnLogo ? '<img src="' + esc(S.pcnLogo) + '" alt="Pharmacy Council of Nigeria">' : TBA) + "</dd></div></dl></section></div>";
+    $("#footer").innerHTML = '<div class="foot"><section><h2>' + esc(S.name) + "</h2><p>" + val(S.address) + "</p><p>Phone: " + val(S.phone) + "<br>Email: " + val(S.email) + '</p></section><section><h2>Shop</h2><ul>' + C.map(function (c) { return '<li><a href="#/shop?cat=' + c.id + '">' + esc(c.name) + "</a></li>"; }).join("") + '</ul></section><section id="licence" tabindex="-1"><h2>Pharmacy licence</h2><dl><div><dt>PCN licence number</dt><dd>' + val(S.pcnLicence) + "</dd></div><div><dt>PCN registration number</dt><dd>" + val(S.pcnRegistration) + "</dd></div><div><dt>Superintendent pharmacist</dt><dd>" + val(r.name) + "</dd></div><div><dt>Pharmacist registration</dt><dd>" + val(r.registration) + "</dd></div><div><dt>Pharmacist licence status</dt><dd>" + val(r.licenceStatus) + "</dd></div><div><dt>Authorised PCN logo</dt><dd>" + (S.pcnLogo ? '<img src="' + esc(S.pcnLogo) + '" alt="Pharmacy Council of Nigeria">' : TBA) + "</dd></div></dl></section></div>";
   }
 
   /* ---------- routing ---------- */
@@ -244,7 +276,7 @@
     document.querySelectorAll("#header nav a, #tabbar a").forEach(function (a) {
       if (a.getAttribute("href") === "#" + path) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    paintCount();
+    paintCount(); fitRows();
     if (last !== null && last !== path) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
     else refocus(focus);
     last = path;
@@ -256,9 +288,29 @@
     return true;
   }
 
+  /* Banner and product rows: arrows scroll the list and wrap at the ends. */
+  function move(b) {
+    var ul = b.parentNode.querySelector("[data-roll]"), d = Number(b.dataset.move), end = ul.scrollWidth - ul.clientWidth;
+    var to = d > 0 && ul.scrollLeft >= end - 4 ? 0 : d < 0 && ul.scrollLeft <= 4 ? end : ul.scrollLeft + d * ul.clientWidth;
+    ul.scrollTo({ left: to, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  function fitRows() {
+    document.querySelectorAll(".roll").forEach(function (r) {
+      var ul = r.firstElementChild; r.classList.toggle("fits", ul.scrollWidth <= ul.clientWidth + 4);
+    });
+  }
+  addEventListener("resize", fitRows);
+  document.addEventListener("scroll", function (e) {
+    var dots = e.target.closest && e.target.closest(".slider");
+    if (!dots) return;
+    var at = Math.round(e.target.scrollLeft / e.target.clientWidth);
+    dots.querySelectorAll(".dots i").forEach(function (i, n) { i.classList.toggle("on", n === at); });
+  }, true);
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button, #skip");
     if (!b) return;
+    if (b.dataset.move) { move(b); return; }
+    if ("licence" in b.dataset) { var l = $("#licence"); l.scrollIntoView(); l.focus({ preventScroll: true }); return; }
     if (b.id === "skip") { e.preventDefault(); main.focus(); return; }
     var id = b.dataset.add || b.dataset.id || b.dataset.remove;
     if (!id) return;
